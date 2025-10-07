@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioVolt — Pontos de Coleta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    
+body {
+  background-color: #a6f3aa;
+  font-family: "Inter", sans-serif;
+  color: #1d242e; 
+  margin: 0;
+}
+
+/* ----------------- Cards ----------------- */
+.card {
+  background-color: #f7f5f5;
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* Fundo por lucro */
+.bg-lucro-verde { background-color: #d1fae5; } /* lucro > 20 */
+.bg-lucro-amarelo { background-color: #fef3c7; } /* lucro < 20 */
+.bg-lucro-vermelho { background-color: #fee2e2; } /* lucro negativo */
+
+/* ----------------- Botões ----------------- */
+.btn {
+  padding: 0.5rem 1.5rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.btn-green {
+  background-color: #1a651a;
+  color: #efdc48;
+}
+
+.btn-green:hover {
+  background-color: #1d461d;
+}
+
+.btn-gold {
+  background-color: #D4AF37;
+  color: #000;
+}
+
+.btn-gold:hover {
+  background-color: #b8912e;
+}
+
+/* ----------------- Navbar ----------------- */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(to right, #16a34a, #4ade80); /* from-green-600 to-green-400 */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+nav a {
+  color: #fff;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: #facc15; /* hover:text-yellow-400 */
+}
+
+/* ----------------- Inputs e selects ----------------- */
+input, select {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db; /* gray-300 */
+}
+
+/* ----------------- Títulos ----------------- */
+h1, h2, h3 {
+  font-weight: 700;
+}
+
+h2 {
+  color: #047857; /* text-green-700 */
+}
+
+h3 {
+  color: #065f46; /* slightly darker green */
+}
+
+/* ----------------- Layout ----------------- */
+section {
+  padding: 1.5rem;
+}
+
+section#home img {
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  object-fit: cover;
+  height: 16rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.sm\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+.lg\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+
+#totaisText {
+  font-weight: 500;
+  color: #374151; /* gray-700 */
+}
+
+ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+  </style>
+</head>
+<body class="text-gray-800">
+
+
+  <nav class="px-4 py-3 flex justify-between items-center bg-gradient-to-r from-green-600 to-green-400 shadow-md">
+  <div class="flex items-center space-x-2">
+    <span class="text-2xl">🌱</span>
+    <h1 class="font-bold text-white text-xl">BioVolt</h1>
+  </div>
+  <div class="space-x-6">
+    <a href="#" onclick="showPage('home')" class="text-white hover:text-yellow-400 font-semibold transition-colors">Início</a>
+    <a href="#" onclick="showPage('pontos')" class="text-white hover:text-yellow-400 font-semibold transition-colors">Pontos de Coleta</a>
+    <a href="#" onclick="showPage('sobre')" class="text-white hover:text-yellow-400 font-semibold transition-colors">Sobre</a>
+  </div>
+</nav>
+
+  <section id="home" class="p-6">
+    <div class="max-w-4xl mx-auto text-center mt-12">
+      <img src="5efaa32a-84a0-4ea9-9df4-59499ab430b2.jpg" class="rounded-2xl shadow-md mx-auto mb-6 h-64 object-cover">
+      <h2 class="text-4xl font-bold text-green-700 mb-4">Encontre pontos de coleta próximos a você</h2>
+      <p class="text-lg mb-6">
+        Descubra locais confiáveis para destinar resíduos de forma sustentável e acompanhe receitas e lucros estimados automaticamente.
+      </p>
+      <button onclick="showPage('pontos')" class="px-6 py-3 rounded-xl btn-green text-white">Ver Pontos de Coleta</button>
+    </div>
+  </section>
+
+  <section id="pontos" class="hidden p-6">
+    <h2 class="text-2xl font-semibold text-green-700 mb-4">Pontos de Coleta</h2>
+    <div class="flex flex-wrap gap-3 mb-4">
+      <select id="filterCity" class="border p-2 rounded" onchange="renderList()"> 
+        <option value="">Todas as cidades</option>
+        <option>Betim</option>
+        <option>Contagem</option>
+        <option>Belo Horizonte</option>
+      </select>
+      <select id="filterType" class="border p-2 rounded" onchange="renderList()">
+        <option value="">Todos os tipos</option>
+        <option>Plástico</option>
+        <option>Papel</option>
+        <option>Vidro</option>
+        <option>Orgânico</option>
+        <option>Misto</option>
+      </select>
+      <input id="searchInput" placeholder="Buscar por nome ou endereço" class="border p-2 flex-1 rounded" oninput="renderList()">
+      <button onclick="exportCSV()" class="btn-gold px-4 py-2 rounded">Exportar CSV</button>
+    </div>
+
+    <div id="pointsContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <div class="mt-6 bg-white rounded-xl shadow p-4">
+      <h3 class="text-lg font-semibold mb-2">Resumo</h3>
+      <p id="totaisText" class="text-gray-700"></p>
+    </div>
+  </section>
+
+  <section id="sobre" class="hidden p-6 max-w-3xl mx-auto">
+    <h2 class="text-2xl font-semibold text-green-700 mb-4">Sobre a BioVolt</h2>
+    <p class="mb-4">
+      Pontos de Coleta e Gestão Sustentável
+      <br><br>
+      A BioVolt disponibiliza um levantamento completo dos pontos de coleta de resíduos relacionados à biodiversidade nas cidades de Betim, Contagem e Belo Horizonte. Nosso objetivo é facilitar que cidadãos e empresas encontrem locais confiáveis para destinar seus resíduos de forma consciente e sustentável.
+      <br><br>
+      Na plataforma, você pode:
+      <ul class="list-disc list-inside mt-2">
+        <li>Visualizar todos os pontos de coleta: cada ponto apresenta informações detalhadas como nome, endereço, contato, tipo de material coletado e observações importantes.</li>
+        <li>Acompanhar a quantidade de coleta semanal: o sistema informa a quantidade média de resíduos recolhidos em cada ponto, permitindo planejar sua contribuição de forma prática.</li>
+        <li>Estimar receitas e lucros automaticamente: o site calcula automaticamente a receita e o lucro estimado com base na quantidade coletada e nos valores configurados por tipo de material.</li>
+      </ul>
+      <br>
+      Dessa forma, você tem uma visão completa do impacto ambiental e econômico da reciclagem, ajudando a promover a sustentabilidade e otimizar a destinação de resíduos.
+    </p>
+  </section>
+
+  <script>
+    let points = [
+      {nome:'BioVolt Gestão de Resíduos', endereco:'Av. General David Sarnoff, 2690, Cidade Industrial, Contagem, MG', contato:'(31) 3063-0688', cidade:'Contagem', tipo:'Misto', quantidade:200, observacoes:'Coleta semanal'},
+      {nome:'Cooperativa Recicla BH', endereco:'Av. Amazonas, 123, Centro, Betim, MG', contato:'(31) 99999-0001', cidade:'Betim', tipo:'Plástico', quantidade:150, observacoes:'Plástico e PET'},
+      {nome:'Ponto Verde BH', endereco:'R. das Flores, 45, Centro, Contagem, MG', contato:'pvcontagem@mail.com', cidade:'Contagem', tipo:'Papel', quantidade:80, observacoes:'Papel reciclável'},
+      {nome:'Recicla BH Norte', endereco:'Av. Norte, 210, Bairro Floresta, Belo Horizonte, MG', contato:'contato@recicla.mg', cidade:'Belo Horizonte', tipo:'Vidro', quantidade:60, observacoes:'Vidro e garrafas'},
+      {nome:'Associação RJ BH', endereco:'Praça 7, s/n, Centro, Belo Horizonte, MG', contato:'(31) 98888-7777', cidade:'Belo Horizonte', tipo:'Misto', quantidade:220, observacoes:'Diversos materiais'},
+      {nome:'Coleta Solidária Betim', endereco:'R. João Pinheiro, 500, Betim, MG', contato:'coletasolidaria@betim.com', cidade:'Betim', tipo:'Orgânico', quantidade:100, observacoes:'Restos de alimentos'},
+      {nome:'Ponto Ecológico Contagem', endereco:'Av. José Faria da Rocha, 180, Contagem, MG', contato:'(31) 3344-5566', cidade:'Contagem', tipo:'Plástico', quantidade:120, observacoes:'PET e embalagens plásticas'},
+      {nome:'Centro de Reciclagem BH', endereco:'R. da Bahia, 700, Belo Horizonte, MG', contato:'centroreciclagem@bh.gov.br', cidade:'Belo Horizonte', tipo:'Papel', quantidade:90, observacoes:'Papéis, jornais e revistas'},
+      {nome:'EcoPonto Betim', endereco:'Av. JK, 250, Betim, MG', contato:'ecoponto@betim.gov.br', cidade:'Betim', tipo:'Vidro', quantidade:70, observacoes:'Vidros de garrafas e potes'},
+      {nome:'Recicla + Contagem', endereco:'R. da Paz, 120, Contagem, MG', contato:'reciclamais@contagem.mg', cidade:'Contagem', tipo:'Misto', quantidade:130, observacoes:'Diversos materiais recicláveis'},
+      {nome:'BH Coleta Sustentável', endereco:'Av. Afonso Pena, 1500, Belo Horizonte, MG', contato:'(31) 3232-1010', cidade:'Belo Horizonte', tipo:'Orgânico', quantidade:85, observacoes:'Resíduos de cozinha e alimentos'}
+    ];
+
+    const config = { 'Plástico':{preco:2, custo:0.5}, 'Papel':{preco:1.5, custo:0.3}, 'Vidro':{preco:1, custo:0.2}, 'Orgânico':{preco:0.5, custo:0.1}, 'Misto':{preco:2.5, custo:0.6}};
+
+    function showPage(id){
+      document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      if(id==='pontos') renderList();
+    }
+
+    function renderList(){
+      const city = document.getElementById('filterCity').value;
+      const type = document.getElementById('filterType').value;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const container = document.getElementById('pointsContainer');
+      container.innerHTML = '';
+
+      const filtered = points.filter(p =>
+        (!city || p.cidade===city) &&
+        (!type || p.tipo===type) &&
+        (p.nome.toLowerCase().includes(search) || p.endereco.toLowerCase().includes(search))
+      ).sort((a,b)=>b.quantidade-a.quantidade);
+
+      let totalReceita=0, totalLucro=0;
+
+      filtered.forEach(p=>{
+        const receita = p.quantidade*config[p.tipo].preco;
+        const custo = p.quantidade*config[p.tipo].custo;
+        const lucro = receita - custo;
+        totalReceita += receita;
+        totalLucro += lucro;
+
+        let lucroColor = lucro>0 ? 'bg-green-100' : 'bg-red-100';
+        if(lucro<20) lucroColor='bg-yellow-100';
+
+        const card = document.createElement('div');
+        card.className=`card p-4 rounded-xl shadow bg-white ${lucroColor}`;
+        card.innerHTML=`
+          <h3 class="font-semibold text-lg text-green-700">${p.nome}</h3>
+          <p><strong>Cidade:</strong> ${p.cidade}</p>
+          <p><strong>Tipo:</strong> ${p.tipo}</p>
+          <p><strong>Quantidade:</strong> ${p.quantidade} kg</p>
+          <p><strong>Receita:</strong> R$ ${receita.toFixed(2)} | <strong>Lucro:</strong> R$ ${lucro.toFixed(2)}</p>
+          <p><strong>Contato:</strong> ${p.contato}</p>
+          <p><strong>Endereço:</strong> ${p.endereco}</p>
+          <p><strong>Observações:</strong> ${p.observacoes}</p>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('totaisText').textContent = `Receita total: R$ ${totalReceita.toFixed(2)} | Lucro total: R$ ${totalLucro.toFixed(2)} (${filtered.length} pontos)`;
+    }
+
+    function exportCSV(){
+      if(points.length===0){ alert("Nenhum ponto cadastrado para exportar."); return; }
+      const header = ["Nome","Endereço","Contato","Cidade","Tipo","Quantidade (kg)","Receita (R$)","Lucro (R$)","Observações"];
+      const rows = points.map(p=>{
+        const preco=config[p.tipo].preco;
+        const custo=config[p.tipo].custo;
+        const receita=p.quantidade*preco;
+        const lucro=receita-(p.quantidade*custo);
+        return [
+          p.nome.replace(/;/g,","), p.endereco.replace(/;/g,","), p.contato.replace(/;/g,","),
+          p.cidade, p.tipo, p.quantidade.toFixed(2), receita.toFixed(2), lucro.toFixed(2), (p.observacoes||"").replace(/;/g,",")
+        ];
+      });
+      const csv=[header,...rows].map(r=>r.join(";")).join("\n");
+      const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url; a.download="pontos_de_coleta.csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    showPage('home');
+  </script>
+
+</body>
+</html>
